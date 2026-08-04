@@ -1,0 +1,44 @@
+version: 1
+project_id: greencoop_forecast_2_0
+plugins:
+  extractors:
+    - name: tap-weather-files
+      namespace: tap_weather_files
+      executable: python scripts/tap_weather_files.py
+      settings:
+        - name: infoclimat_url
+        - name: wu_la_madeleine_path
+        - name: wu_ichtegem_path
+  loaders:
+    - name: target-sqlite
+      namespace: target_sqlite
+      pip_url: git+https://github.com/MeltanoLabs/target-sqlite.git
+      settings:
+        - name: database
+  utilities:
+    - name: dbt-sqlite
+      namespace: dbt
+      pip_url: dbt-core dbt-sqlite
+jobs:
+  - name: weather_elt
+    tasks:
+      - tap-weather-files target-sqlite
+      - dbt-sqlite:build
+schedules:
+  - name: weather_elt_15min
+    interval: "*/15 * * * *"
+    job: weather_elt
+environments:
+  - name: dev
+    config:
+      plugins:
+        extractors:
+          - name: tap-weather-files
+            config:
+              infoclimat_url: https://s3.eu-west-1.amazonaws.com/course.oc-static.com/projects/922_Data+Engineer/922_P8/Data_Source1_011024-071024.json
+              wu_la_madeleine_path: data/raw/weather_underground_la_madeleine.xlsx
+              wu_ichtegem_path: data/raw/weather_underground_ichtegem.xlsx
+        loaders:
+          - name: target-sqlite
+            config:
+              database: data/greencoop_weather.db

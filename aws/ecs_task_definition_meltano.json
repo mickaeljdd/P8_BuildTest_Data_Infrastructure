@@ -1,0 +1,35 @@
+{
+  "family": "greencoop-meltano-weather",
+  "requiresCompatibilities": ["FARGATE"],
+  "networkMode": "awsvpc",
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::<account-id>:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::<account-id>:role/greencoopWeatherTaskRole",
+  "containerDefinitions": [
+    {
+      "name": "meltano",
+      "image": "<account-id>.dkr.ecr.eu-west-3.amazonaws.com/greencoop-weather:latest",
+      "essential": true,
+      "command": ["meltano", "run", "weather_elt"],
+      "environment": [
+        {"name": "SQLITE_DB_PATH", "value": "/mnt/efs/greencoop_weather.db"}
+      ],
+      "secrets": [
+        {"name": "WU_API_KEY", "valueFrom": "arn:aws:secretsmanager:eu-west-3:<account-id>:secret:greencoop/weather"}
+      ],
+      "mountPoints": [{"sourceVolume": "weather-efs", "containerPath": "/mnt/efs"}],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/greencoop-weather",
+          "awslogs-region": "eu-west-3",
+          "awslogs-stream-prefix": "meltano"
+        }
+      }
+    }
+  ],
+  "volumes": [
+    {"name": "weather-efs", "efsVolumeConfiguration": {"fileSystemId": "fs-xxxxxxxx", "rootDirectory": "/"}}
+  ]
+}
