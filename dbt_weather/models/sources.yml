@@ -1,0 +1,19 @@
+version: 2
+sources:
+  - name: raw
+    schema: main
+    description: Tables RAW alimentées par Meltano / ingestion fichiers.
+    tables:
+      - name: raw_weather_underground_observations
+        description: Relevés bruts Weather Underground conservés sans modification.
+        columns:
+          - name: raw_id
+            tests: [not_null, unique]
+          - name: station_id
+            tests: [not_null]
+          - name: observed_at_local
+            tests: [not_null]
+      - name: raw_infoclimat_observations
+        description: Relevés bruts InfoClimat sous forme générique JSON.
+      - name: raw_source_sync_log
+        description: Journal des synchronisations sources.

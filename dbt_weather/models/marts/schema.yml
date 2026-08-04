@@ -1,0 +1,51 @@
+version: 2
+models:
+  - name: dim_weather_stations
+    description: Dimension des stations météo, y compris métadonnées des stations Weather Underground amateurs.
+    columns:
+      - name: station_sk
+        tests: [not_null, unique]
+      - name: station_id
+        tests: [not_null, unique]
+      - name: station_name
+        tests: [not_null]
+      - name: network
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Weather Underground', 'InfoClimat']
+  - name: dim_dates
+    columns:
+      - name: date_sk
+        tests: [not_null, unique]
+  - name: dim_times
+    columns:
+      - name: time_sk
+        tests: [not_null, unique]
+  - name: fact_weather_observations
+    description: Table de faits météo standardisée au grain station x horodatage.
+    columns:
+      - name: observation_id
+        tests: [not_null, unique]
+      - name: station_sk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_weather_stations')
+              field: station_sk
+      - name: date_sk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_dates')
+              field: date_sk
+      - name: time_sk
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_times')
+              field: time_sk
+      - name: temperature_c
+        tests: [not_null]
+      - name: relative_humidity_pct
+        tests: [not_null]

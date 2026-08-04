@@ -1,0 +1,25 @@
+services:
+  meltano:
+    image: meltano/meltano:latest
+    working_dir: /project
+    volumes:
+      - .:/project
+    command: ["ui", "--host", "0.0.0.0", "--port", "5000"]
+    ports:
+      - "5000:5000"
+    environment:
+      SQLITE_DB_PATH: /project/data/greencoop_weather.db
+  dbt:
+    image: ghcr.io/dbt-labs/dbt-core:latest
+    working_dir: /project/dbt_weather
+    volumes:
+      - .:/project
+    entrypoint: ["bash", "-lc"]
+    command: "pip install dbt-sqlite && dbt debug --profiles-dir . && dbt build --profiles-dir ."
+  sqlite-web:
+    image: coleifer/sqlite-web:latest
+    volumes:
+      - ./data:/data
+    command: greencoop_weather.db --host 0.0.0.0 --port 8080
+    ports:
+      - "8080:8080"
