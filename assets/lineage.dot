@@ -1,0 +1,18 @@
+digraph G {
+  graph [rankdir=LR, bgcolor="transparent", pad="0.2", nodesep="0.55", ranksep="0.85"];
+  node [shape=box, style="rounded,filled", fontname="Arial", fontsize=14, color="#2F4F4F", fillcolor="#E8F5E9"];
+  edge [color="#4B5563", penwidth=1.5, arrowsize=0.8];
+  wu [label="RAW\nWeather Underground"];
+  ic [label="RAW\nInfoClimat"];
+  stg [label="STAGING\nstg_weather_underground"];
+  int [label="INTERMEDIATE\nint_weather_observations_unified"];
+  dimst [label="MART\ndim_weather_stations", fillcolor="#DFF4FF"];
+  dimd [label="MART\ndim_dates", fillcolor="#DFF4FF"];
+  dimt [label="MART\ndim_times", fillcolor="#DFF4FF"];
+  fact [label="MART\nfact_weather_observations", fillcolor="#FFF3D6"];
+  wu -> stg -> int -> fact;
+  ic -> int [style=dashed];
+  dimst -> fact;
+  dimd -> fact;
+  dimt -> fact;
+}

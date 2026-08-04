@@ -1,0 +1,12 @@
+digraph G {
+  graph [rankdir=LR, bgcolor="transparent", pad="0.2", nodesep="0.75", ranksep="1.1"];
+  node [shape=record, style="rounded,filled", fontname="Arial", fontsize=12, color="#2F4F4F", fillcolor="#F8FAFC"];
+  edge [color="#4B5563", penwidth=1.3, arrowsize=0.8];
+  fact [label="{fact_weather_observations|observation_id PK\lstation_sk FK\ldate_sk FK\ltime_sk FK\lobserved_at_local\ltemperature_c\lhumidity_pct\lwind_speed_ms\lpressure_hpa\lprecip_mm\l}", fillcolor="#FFF3D6"];
+  st [label="{dim_weather_stations|station_sk PK\lstation_id UK\lstation_name\lnetwork\llatitude / longitude\lelevation_m\lhardware / software\l}", fillcolor="#DFF4FF"];
+  dd [label="{dim_dates|date_sk PK\ldate_day\lyear\lmonth\lday\lweekday\l}", fillcolor="#E8F5E9"];
+  tt [label="{dim_times|time_sk PK\ltime_value\lhour\lminute\l}", fillcolor="#E8F5E9"];
+  st -> fact;
+  dd -> fact;
+  tt -> fact;
+}

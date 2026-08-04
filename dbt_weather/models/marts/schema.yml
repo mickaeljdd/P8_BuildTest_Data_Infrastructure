@@ -1,11 +1,14 @@
 version: 2
+
 models:
   - name: dim_weather_stations
-    description: Dimension des stations météo, y compris métadonnées des stations Weather Underground amateurs.
+    description: Dimension des six stations météorologiques utilisées par Forecast 2.0.
     columns:
       - name: station_sk
+        description: Clé technique de la station.
         tests: [not_null, unique]
       - name: station_id
+        description: Identifiant fourni par le réseau source.
         tests: [not_null, unique]
       - name: station_name
         tests: [not_null]
@@ -14,16 +17,21 @@ models:
           - not_null
           - accepted_values:
               values: ['Weather Underground', 'InfoClimat']
+
   - name: dim_dates
+    description: Dimension calendaire dérivée des observations.
     columns:
       - name: date_sk
         tests: [not_null, unique]
+
   - name: dim_times
+    description: Dimension horaire dérivée des observations.
     columns:
       - name: time_sk
         tests: [not_null, unique]
+
   - name: fact_weather_observations
-    description: Table de faits météo standardisée au grain station x horodatage.
+    description: Une ligne par station et horodatage, avec mesures harmonisées.
     columns:
       - name: observation_id
         tests: [not_null, unique]
@@ -45,6 +53,11 @@ models:
           - relationships:
               to: ref('dim_times')
               field: time_sk
+      - name: source_system
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Weather Underground', 'InfoClimat']
       - name: temperature_c
         tests: [not_null]
       - name: relative_humidity_pct

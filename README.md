@@ -1,47 +1,327 @@
-# GreenAndCoop — Forecast 2.0 ELT météo
+# 🌦️ GreenAndCoop – Forecast 2.0
 
-Projet Data Engineering pour ingérer, transformer, tester et documenter des données météorologiques semi-professionnelles et amateurs à destination des Data Scientists.
+> Projet réalisé dans le cadre de la formation **Data Engineer – OpenClassrooms**
 
-## Livrables inclus
+## 📌 Contexte
 
-- pipeline local SQLite + scripts d'ingestion RAW ;
-- configuration Meltano indicative et conteneurisée ;
-- projet dbt Core / dbt-sqlite organisé en couches `staging`, `intermediate`, `marts` ;
-- schéma dimensionnel en étoile : `dim_weather_stations`, `dim_dates`, `dim_times`, `fact_weather_observations` ;
-- tests dbt standards et tests métier ;
-- assets AWS : architecture ECS/CloudWatch/Secrets Manager/EFS/S3 et note de décision sur RDS ;
-- base SQLite de démonstration générée dans `data/greencoop_weather.db` ;
-- support de présentation `GreenAndCoop_Forecast_2_0_presentation.pptx`.
+GreenAndCoop est un fournisseur coopératif français d'électricité d'origine renouvelable.
 
-## Point d'architecture important
+Dans le cadre du projet **Forecast 2.0**, l'objectif est d'améliorer les modèles de prévision de consommation électrique en intégrant de nouvelles données météorologiques provenant de stations semi-professionnelles et amateurs.
 
-Amazon RDS ne supporte pas SQLite comme moteur managé. Le projet conserve donc SQLite pour respecter le besoin d'exploitation locale/fichier par SageMaker, mais propose une architecture AWS réaliste : fichier SQLite sur EFS ou S3, jobs Meltano/dbt sur ECS Fargate, secrets dans AWS Secrets Manager, logs CloudWatch. Une variante industrielle recommandée est PostgreSQL/Aurora sur RDS si GreenAndCoop veut un vrai service relationnel managé multi-utilisateur.
+Ce projet consiste à concevoir une plateforme **ELT** permettant de :
 
-## Exécution locale rapide
+- collecter les données météorologiques ;
+- les stocker dans une base SQLite ;
+- les transformer avec DBT ;
+- contrôler automatiquement leur qualité ;
+- industrialiser l'ensemble sur AWS.
+
+---
+
+# 🎯 Objectifs
+
+- Construire un pipeline ELT automatisé
+- Intégrer plusieurs sources météo
+- Produire un schéma analytique en étoile
+- Garantir la qualité des données
+- Déployer la solution sur AWS
+- Générer une documentation DBT
+
+---
+
+# 🏗️ Architecture
+
+```
+                    +----------------+
+                    | Amazon S3      |
+                    | Sources météo  |
+                    +-------+--------+
+                            |
+                            |
+                     download_from_s3.py
+                            |
+                            ▼
+                  +--------------------+
+                  | ECS Fargate        |
+                  | run_elt.py         |
+                  +---------+----------+
+                            |
+                            ▼
+                 SQLite (Amazon EFS)
+                            |
+                            ▼
+                 DBT Core (SQLite)
+                            |
+        +-------------------+-------------------+
+        |                   |                   |
+        ▼                   ▼                   ▼
+   Staging            Intermediate           Marts
+        |                   |                   |
+        +-------------------+-------------------+
+                            |
+                            ▼
+                 Data Scientists
+                            |
+                            ▼
+                     Amazon CloudWatch
+```
+
+Le pipeline est exécuté automatiquement toutes les **15 minutes** grâce à **Amazon EventBridge**.
+
+---
+
+# ⚙️ Stack technique
+
+| Technologie | Utilisation |
+|-------------|-------------|
+| Python | Pipeline ELT |
+| SQLite | Base de données analytique |
+| DBT Core | Transformations SQL |
+| Docker | Conteneurisation |
+| Amazon ECS Fargate | Exécution des traitements |
+| Amazon S3 | Stockage des fichiers sources |
+| Amazon EFS | Persistance de la base SQLite |
+| Amazon CloudWatch | Journaux et supervision |
+| Amazon EventBridge | Planification automatique |
+| Git / GitHub | Versionnement |
+
+---
+
+# 📂 Structure du projet
+
+```text
+.
+├── assets/
+├── aws/
+├── data/
+│   └── raw/
+├── dbt_weather/
+│   ├── models/
+│   └── tests/
+├── docs/
+├── scripts/
+│   ├── download_from_s3.py
+│   ├── run_elt.py
+│   └── validate.py
+├── Dockerfile
+├── docker-compose.yml
+├── meltano.yml
+├── requirements.txt
+└── README.md
+```
+
+---
+
+# 📊 Sources de données
+
+Le projet exploite deux réseaux météorologiques :
+
+- **InfoClimat**
+- **Weather Underground**
+
+Les données sont récupérées automatiquement depuis un bucket **Amazon S3**.
+
+---
+
+# 🔄 Pipeline ELT
+
+## 1. Extraction
+
+- téléchargement des fichiers depuis Amazon S3
+- stockage temporaire dans `data/raw`
+
+## 2. Chargement
+
+- ingestion dans SQLite
+
+## 3. Transformation
+
+Les transformations sont réalisées avec **DBT** selon une architecture en couches :
+
+- staging
+- intermediate
+- marts
+
+Le modèle final est un **schéma en étoile** composé de :
+
+### Dimensions
+
+- dim_weather_stations
+- dim_dates
+- dim_times
+
+### Table de faits
+
+- fact_weather_observations
+
+---
+
+# ✅ Contrôle qualité
+
+Le projet combine :
+
+## Contrôles Python
+
+- nombre de lignes
+- doublons
+- plages de température
+- humidité
+- vitesse du vent
+- intégrité des stations
+
+## Tests DBT
+
+- not null
+- unique
+- relationships
+- accepted_values
+- tests métier personnalisés
+
+### Résultat
+
+- **46 tests exécutés**
+- **46 PASS**
+- **0 erreur**
+
+---
+
+# ☁️ Déploiement AWS
+
+La plateforme est déployée sur AWS.
+
+## Amazon S3
+
+Stockage des fichiers météo.
+
+## Amazon ECR
+
+Stockage de l'image Docker.
+
+## Amazon ECS Fargate
+
+Exécution automatique du pipeline.
+
+## Amazon EFS
+
+Persistance de la base SQLite.
+
+## Amazon CloudWatch
+
+Centralisation des journaux.
+
+## Amazon EventBridge
+
+Déclenchement automatique toutes les 15 minutes.
+
+---
+
+# 🚀 Installation locale
+
+Créer un environnement Python :
 
 ```bash
-cd greencoop_forecast_2_0
 python -m venv .venv
+```
+
+Activation :
+
+### Windows
+
+```bash
+.venv\Scripts\activate
+```
+
+### Linux / macOS
+
+```bash
 source .venv/bin/activate
+```
+
+Installer les dépendances :
+
+```bash
 pip install -r requirements.txt
+```
+
+---
+
+# ▶️ Exécution du pipeline
+
+```bash
 python scripts/run_elt.py
-sqlite3 data/greencoop_weather.db "select count(*) from fact_weather_observations;"
 ```
 
-## Requêtes analytiques exemples
+Validation :
 
-```sql
--- Observations par station
-select s.station_name, count(*) as observations
-from fact_weather_observations f
-join dim_weather_stations s on s.station_sk = f.station_sk
-group by s.station_name;
-
--- Moyenne horaire de température pour la modélisation
-select s.station_id, d.date_day, t.hour, round(avg(f.temperature_c), 2) as avg_temperature_c
-from fact_weather_observations f
-join dim_weather_stations s on s.station_sk = f.station_sk
-join dim_dates d on d.date_sk = f.date_sk
-join dim_times t on t.time_sk = f.time_sk
-group by s.station_id, d.date_day, t.hour;
+```bash
+python scripts/validate.py
 ```
+
+---
+
+# 🧱 DBT
+
+Vérification :
+
+```bash
+dbt debug --project-dir dbt_weather --profiles-dir dbt_weather
+```
+
+Construction :
+
+```bash
+dbt build --project-dir dbt_weather --profiles-dir dbt_weather
+```
+
+Documentation :
+
+```bash
+dbt docs generate --project-dir dbt_weather --profiles-dir dbt_weather
+
+dbt docs serve --project-dir dbt_weather --profiles-dir dbt_weather
+```
+
+---
+
+# 📈 Résultats obtenus
+
+Le pipeline produit :
+
+- 4 950 observations météorologiques
+- 3 807 observations Weather Underground
+- 1 143 observations InfoClimat
+
+Tous les contrôles qualité sont validés.
+
+Le pipeline est exécuté automatiquement toutes les 15 minutes sur AWS.
+
+---
+
+# 📸 Captures à ajouter
+
+Ajouter dans le dossier `assets/` :
+
+- architecture AWS
+- ECS
+- EventBridge
+- CloudWatch
+- DBT Lineage
+- Schéma en étoile
+
+---
+
+# 🔮 Perspectives
+
+Les améliorations possibles sont :
+
+- remplacer SQLite par PostgreSQL/Amazon Aurora
+- industrialiser complètement l'ingestion avec Meltano
+- mettre en place une CI/CD GitHub Actions
+- déployer l'infrastructure avec Terraform
+- ajouter un monitoring CloudWatch avancé
+
+---
+
+# 👨‍💻 Auteur
+
+Projet réalisé dans le cadre de la formation **Data Engineer – OpenClassrooms**.

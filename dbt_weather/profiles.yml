@@ -1,11 +1,14 @@
 greencoop_weather:
   target: dev
+
   outputs:
     dev:
       type: sqlite
       threads: 1
       database: greencoop_weather
       schema: main
+
       schemas_and_paths:
-        main: ../data/greencoop_weather.db
-      schema_directory: ../data
+        main: data/greencoop_weather.db
+
+      schema_directory: data
